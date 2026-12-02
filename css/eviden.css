@@ -334,8 +334,7 @@ html.navy ol.chapter > li.chapter-item > a:not(.toggle) {
     /* Natural content-based column sizing (table-layout: auto is the default,
        declared explicitly here so overrides cannot accidentally re-set it). */
     table-layout: auto;
-    /* Shrinks to content width on wide screens; scrolls horizontally on narrow ones
-       rather than wrapping cell text or overflowing the page. */
+    /* Shrinks to content width on wide screens; cells wrap to fit the column, and only tables with long unbreakable tokens scroll. */
     width: max-content;
     max-width: 100%;
     border-collapse: separate;
@@ -391,19 +390,24 @@ html.navy ol.chapter > li.chapter-item > a:not(.toggle) {
     border-top: none;
 }
 
-/* First column typically holds a short identifier (operation name, config key,
-   enum value, role name) — always in code or a few words. Prevent the browser
-   from word-wrapping it when the second column has longer descriptions. */
-.content table td:first-child,
-.content table th:first-child {
+/* The first column wraps: some tables hold full sentences there. The minimum
+   width keeps short labels on one line when a long second column squeezes it. */
+.content table td:first-child {
+    min-width: 8em;
+}
+
+/* Code in the first column is an identifier (operation, config key, CLI flag):
+   never split it. Header code stays on one line too. */
+.content table td:first-child code,
+.content table th code {
     white-space: nowrap;
 }
 
-/* Inline code inside any table cell should also never wrap — a code token
-   split across two lines is unreadable. */
-.content table td code,
-.content table th code {
-    white-space: nowrap;
+/* Code in other columns can be a long command or message: let it wrap at
+   spaces and hyphens, but not mid-word (overrides the inline-code
+   word-break: break-word, which would split tokens anywhere). */
+.content table td:not(:first-child) code {
+    word-break: normal;
 }
 
 /* Dark-mode table header — deep blue that remains readable on navy
