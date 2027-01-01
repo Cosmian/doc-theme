@@ -210,9 +210,9 @@ def main() -> None:
     data = json.load(sys.stdin)
     _ctx, book = data[0], data[1]
 
-    for section in book.get("sections", []):
-        if isinstance(section, dict) and "Chapter" in section:
-            process_chapter(section["Chapter"])
+    for item in book["items"]:
+        if isinstance(item, dict) and "Chapter" in item:
+            process_chapter(item["Chapter"])
 
     print(json.dumps(book))
 

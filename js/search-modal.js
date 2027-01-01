@@ -1,11 +1,11 @@
 /* Closes the search popup (see eviden.css) when clicking its backdrop.
-   Reuses the existing #search-toggle click handler so state (aria-expanded,
+   Reuses the existing #mdbook-search-toggle click handler so state (aria-expanded,
    focus, etc.) stays in sync with searcher.js. */
 (function () {
     'use strict';
     document.addEventListener('DOMContentLoaded', function () {
-        var wrap = document.getElementById('search-wrapper');
-        var toggle = document.getElementById('search-toggle');
+        var wrap = document.getElementById('mdbook-search-wrapper');
+        var toggle = document.getElementById('mdbook-search-toggle');
         if (!wrap || !toggle) return;
         wrap.addEventListener('mousedown', function (e) {
             if (e.target === wrap) toggle.click();
@@ -26,15 +26,15 @@
 
     function highlightTitles(searchterms) {
         var pattern = new RegExp('(' + searchterms.map(escapeRegExp).join('|') + ')', 'gi');
-        document.querySelectorAll('#searchresults > li > a').forEach(function (a) {
+        document.querySelectorAll('#mdbook-searchresults > li > a').forEach(function (a) {
             // Title text is plain (no nested tags), so replacing on innerHTML is safe.
             a.innerHTML = a.innerHTML.replace(pattern, '<mark>$1</mark>');
         });
     }
 
     document.addEventListener('DOMContentLoaded', function () {
-        var results = document.getElementById('searchresults');
-        var searchbar = document.getElementById('searchbar');
+        var results = document.getElementById('mdbook-searchresults');
+        var searchbar = document.getElementById('mdbook-searchbar');
         if (!results || !searchbar) return;
 
         // childList (no subtree): fires once per searcher.js result batch,

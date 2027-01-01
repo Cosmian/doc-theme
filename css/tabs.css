@@ -33,9 +33,9 @@
 }
 
 .mdbook-tab.active {
-    border-bottom-color: var(--cosmian-accent, #e94e24);
+    border-bottom-color: var(--eviden-accent);
     font-weight: 600;
-    color: var(--cosmian-accent, #e94e24);
+    color: var(--eviden-accent);
 }
 
 .mdbook-tab-content {
@@ -52,4 +52,23 @@
 
 .mdbook-tab-content table {
     margin: unset;
+}
+
+/* Paper and PDF booklets: no tab bar, every tab shown under its own label.
+   !important beats mdBook's `.hidden { display: none !important }`. */
+@media print {
+    .mdbook-tabs {
+        display: none;
+    }
+
+    .mdbook-tab-content.hidden {
+        display: block !important;
+    }
+
+    .mdbook-tab-content::before {
+        content: attr(data-tabname);
+        display: block;
+        margin-top: 0.6rem;
+        font-weight: 600;
+    }
 }
