@@ -212,10 +212,6 @@ def _process(lines: list[str]) -> list[str]:
             out.extend(_emit_tabs(tabs))
             i = j
             continue
-        if 'emgithub.com/embed-v2.js' in line:
-            out.extend(['<div class="emgithub-embed">', line, '</div>'])
-            i += 1
-            continue
         out.append(_fix_includes(line))
         i += 1
     return out

@@ -76,18 +76,13 @@ html.navy .content img {
     padding: 6px;
 }
 
-/* ---- emgithub code embeds ---------------------------------------------- */
-/* emgithub always renders with a white/light Highlight.js theme
-   (style=default or style=stackoverflow-light). In dark themes, apply the
-   "night-mode" CSS filter: invert(1) darkens the background while
-   hue-rotate(180deg) approximately restores syntax-highlight colours. */
-html.navy .emgithub-embed {
-    filter: invert(1) hue-rotate(180deg);
-    border-radius: 4px;
-    overflow: hidden;
-    display: block;
-    margin: 0.5em 0;
-}
+/* ---- Card grid (landing pages): <div class="cards"><a class="card" href="…"><strong>Title</strong><span>One line</span></a>…</div> */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin: 1.5em 0; }
+.cards > a.card { display: block; padding: 14px 16px; border: 1px solid var(--table-border-color); border-top: 4px solid var(--eviden-accent); border-radius: 6px; color: var(--fg); text-decoration: none; background: var(--bg); }
+.cards > a.card:hover { border-color: var(--eviden-accent); background: var(--eviden-orange-light); }
+.cards > a.card strong { display: block; margin-bottom: 4px; font-size: 1.05em; }
+.cards > a.card span { display: block; color: var(--icons); font-size: .9em; line-height: 1.4; }
+@media print { .cards { display: block; } .cards > a.card { break-inside: avoid; margin-bottom: 8px; } }
 
 /* ── Sidebar navigation UX improvements ──────────────────────────────── */
 
