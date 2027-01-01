@@ -3,7 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 (() => {
-    const darkThemes = ['navy'];
+    const darkThemes = ['navy', 'coal', 'ayu'];
     const lightThemes = ['light'];
 
     const classList = document.getElementsByTagName('html')[0].classList;
@@ -16,8 +16,18 @@
         }
     }
 
-    const theme = lastThemeWasLight ? 'default' : 'dark';
-    mermaid.initialize({ startOnLoad: true, theme });
+    const font = 'Inter, "Segoe UI", "Helvetica Neue", Arial, sans-serif';
+    mermaid.initialize(lastThemeWasLight
+        ? { startOnLoad: true, theme: 'base', themeVariables: {
+              fontFamily: font, fontSize: '14px', textColor: '#1a1a1a', lineColor: '#57606a',
+              primaryColor: '#fff1ec', primaryBorderColor: '#f14611', primaryTextColor: '#1a1a1a',
+              secondaryColor: '#e8f0fb', secondaryBorderColor: '#1565c0',
+              tertiaryColor: '#e6f3f5', tertiaryBorderColor: '#2b8a94',
+              clusterBkg: '#f6f8fa', clusterBorder: '#6e7781',
+              noteBkgColor: '#f6f8fa', noteBorderColor: '#6e7781',
+              actorBkg: '#e8f0fb', actorBorder: '#1565c0', signalColor: '#57606a' } }
+        : { startOnLoad: true, theme: 'dark', themeVariables: {
+              fontFamily: font, primaryBorderColor: '#f14611', lineColor: '#c9d1d9' } });
 
     // Simplest way to make mermaid re-render the diagrams in the new theme is via refreshing the page
 
