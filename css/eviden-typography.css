@@ -1,0 +1,108 @@
+/* Eviden typography: fonts, heading scale, emphasis and link colours.
+   Loaded after eviden-tokens.css and before eviden.css (components). */
+
+html {
+    font-family: "Montserrat", "Open Sans", -apple-system, BlinkMacSystemFont,
+        "Segoe UI", Roboto, sans-serif;
+}
+
+.content h1,
+.content h2,
+.content h3,
+.content h4,
+.content h5 {
+    font-family: "Montserrat", sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+/* Explicit rule for bold/strong: match eviden.com's Montserrat Medium (500).
+   Using 600 keeps the emphasis clearly visible in a technical context. */
+.content strong,
+.content b {
+    font-weight: 600;
+}
+
+/* Heading size hierarchy — mdBook sets html { font-size: 62.5% } so 1 rem = 10 px.
+   Body text is 1.6 rem = 16 px. All values below are in rem against that 10 px root.
+   Modular scale, ratio 1.2 (Minor Third), base 16 px = body:
+   H1 33 px → H2 28 px → H3 23 px → H4 19 px (steps 1.19 / 1.22 / 1.21 / 1.18).
+   The previous scale (28/22/18/17/15) put H4 at 1.06x body — visually
+   indistinguishable as a heading — and H5 smaller than body, an inverted
+   hierarchy. H4 is used 228 times across the docs, so that step matters most. */
+.content h1 { font-size: 3.3rem; }
+.content h2 { font-size: 2.8rem; }
+.content h3 { font-size: 2.3rem; }
+.content h4 { font-size: 1.9rem; }
+
+/* H5 stays at body size but is differentiated by weight/case/tracking rather
+   than by size — the same treatment already used on table headers below.
+   H5 is rare (6 uses today) so this is a safety net, not the common path. */
+.content h5 {
+    font-size: 1.6rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+/* H6 has no rule in the previous scale — falls back to the browser default
+   (~0.67em, smaller than body). Zero uses in-repo today, but sub-repos are
+   separate repos and can introduce one; give it a defined, still-smallest
+   step rather than an inherited accident. */
+.content h6 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--fg);
+    opacity: 0.75;
+}
+
+/* Brand accent on links and active sidebar entry.
+   Light theme: --eviden-accent-dark (#c73f1b) reaches 4.5:1 on white — WCAG AA.
+   Dark themes: dark orange becomes unreadable on dark backgrounds, so we
+   switch to the bright accent (#f14611) which hits ~5:1 on navy. */
+.content a:link,
+.content a:visited {
+    color: var(--eviden-accent-dark);
+}
+
+html.navy .content a:link,
+html.navy .content a:visited {
+    color: var(--eviden-accent);
+}
+
+/* Underline on hover/focus: color alone isn't a sufficient link signifier
+   (WCAG 1.4.1) since these links live inline with regular body text. */
+.content a:hover,
+.content a:focus {
+    text-decoration: underline;
+}
+
+/* ── Heading anchor links ────────────────────────────────────────────────── */
+
+.content a.header {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* Heading anchors must explicitly restore `inherit` in dark themes to prevent
+   the dark-theme a:link rule (higher specificity) from turning them orange. */
+html.navy .content a.header {
+    color: inherit;
+}
+
+.content a.header:hover {
+    color: var(--eviden-accent);
+}
+
+.content a.header::after {
+    content: " ¶";
+    font-size: 0.65em;
+    opacity: 0;
+    color: var(--eviden-accent);
+    transition: opacity 0.2s ease;
+    vertical-align: middle;
+}
+
+.content a.header:hover::after {
+    opacity: 0.7;
+}

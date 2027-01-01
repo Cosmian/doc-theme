@@ -33,9 +33,9 @@
 }
 
 .mdbook-tab.active {
-    border-bottom-color: var(--cosmian-accent, #e94e24);
+    border-bottom-color: var(--eviden-accent);
     font-weight: 600;
-    color: var(--cosmian-accent, #e94e24);
+    color: var(--eviden-accent);
 }
 
 .mdbook-tab-content {

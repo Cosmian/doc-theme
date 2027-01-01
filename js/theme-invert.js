@@ -1,6 +1,7 @@
 /* Light / dark toggle for the Eviden documentation site.
    Switches between the book's default-theme (light) and preferred-dark-theme
-   (navy) and keeps the moon/sun icon in sync. */
+   (navy) and keeps the moon/sun icon in sync (icons come from the
+   #theme-invert-moon / #theme-invert-sun templates in index.hbs). */
 (function () {
     'use strict';
 
@@ -24,8 +25,8 @@
 
     function syncIcon(btn) {
         var dark = isDark(currentTheme());
-        var icon = btn.querySelector('i');
-        icon.className = dark ? 'fa fa-sun-o' : 'fa fa-moon-o';
+        var icon = document.getElementById(dark ? 'theme-invert-sun' : 'theme-invert-moon');
+        if (icon) btn.innerHTML = icon.innerHTML;
         var label = dark ? 'Switch to light theme' : 'Switch to dark theme';
         btn.setAttribute('title', label);
         btn.setAttribute('aria-label', label);

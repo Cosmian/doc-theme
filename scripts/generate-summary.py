@@ -392,7 +392,10 @@ create-missing = false
 default-theme = "light"
 preferred-dark-theme = "navy"
 site-url = "https://docs.cosmian.com/"
-additional-css = ["theme/css/eviden.css", "theme/css/mdbook-admonish.css", "theme/css/tabs.css"]
+smart-punctuation = false
+sidebar-header-nav = false
+hash-files = false
+additional-css = ["theme/css/eviden-tokens.css", "theme/css/eviden-typography.css", "theme/css/eviden.css", "theme/css/mdbook-admonish.css", "theme/css/tabs.css"]
 additional-js = ["theme/mermaid.min.js", "theme/js/mermaid-init.js", "theme/js/tabs.js", "theme/js/theme-invert.js", "theme/js/version-switcher.js"]
 
 [output.html.search]
@@ -402,9 +405,8 @@ enable = true
 enable = true
 level = 1
 
-[preprocessor.admonish]
-command = "mdbook-admonish"
-assets_version = "3.1.0"
+[preprocessor.admonitions]
+command = "python3 ./theme/scripts/mdbook_admonitions.py"
 
 [preprocessor.mermaid]
 command = "mdbook-mermaid"

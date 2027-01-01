@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
-"""mdBook preprocessor: MkDocs-style admonition → mdbook-admonish conversion.
+"""mdBook preprocessor: renders admonitions to HTML.
 
-Converts the MkDocs `!!!` / `???` admonition syntax to the fenced-code-block
-syntax expected by mdbook-admonish, so that source files written in MkDocs
-style render correctly without any prior migration step.
+Two passes per chapter:
+
+1. MkDocs `!!!` / `???` admonitions are converted to ```admonish fences, so
+   source files written in MkDocs style need no prior migration step.
+2. Every ```admonish fence (from pass 1, generate-summary.py or hand-written)
+   is rendered to the same HTML and classes as mdbook-admonish, which
+   theme/css/mdbook-admonish.css styles. Collapsible blocks carry no anchor
+   link: an interactive element inside <summary> is a WCAG 4.1.3
+   nested-interactive violation.
 
 Syntax supported:
 
@@ -16,20 +22,20 @@ Syntax supported:
     ??? danger
         Collapsible (starts closed).
 
-Output (mdbook-admonish fenced-code format):
+Fence syntax (attributes after the type are optional):
 
-    ```admonish warning title="Optional title"
+    ```admonish warning title="Optional title" collapsible=true
     Body
     ```
 
-Install in book.toml BEFORE the admonish preprocessor:
+Install in book.toml:
 
-    [preprocessor.admonish_compat]
-    command = "python3 ./theme/scripts/mdbook_admonish_compat.py"
-    before = ["admonish"]
+    [preprocessor.admonitions]
+    command = "python3 ./theme/scripts/mdbook_admonitions.py"
 """
 from __future__ import annotations
 
+import html
 import json
 import re
 import sys
@@ -43,6 +49,10 @@ ADM_RE = re.compile(
     r'|(?P<title_plain>[^"]\S.*?)))?\s*$')
 
 FENCE_RE = re.compile(r'^(?P<indent> *)(?P<ticks>`{3,})(?P<rest>.*)$')
+
+ADMONISH_RE = re.compile(r'^(?P<indent> *)(?P<ticks>`{3,})admonish(?P<attrs>(?:\s.*)?)$')
+
+ATTR_RE = re.compile(r'(?P<key>[\w-]+)=(?:"(?P<quoted>[^"]*)"|(?P<bare>\S*))|(?P<word>\S+)')
 
 TYPE_MAP = {
     'note': 'note',       'seealso': 'note',
@@ -155,11 +165,87 @@ def convert_markdown(text: str) -> str:
     return '\n'.join(_process(text.split('\n')))
 
 
+# ── ```admonish fence → HTML ───────────────────────────────────────────────
+
+def _parse_attrs(attrs: str) -> tuple[str, str, bool]:
+    atype, title, collapsible = None, None, False
+    for m in ATTR_RE.finditer(attrs):
+        if m.group('word'):
+            if atype is None:
+                atype = m.group('word')
+        elif m.group('key') == 'title':
+            title = m.group('quoted') if m.group('quoted') is not None else m.group('bare')
+        elif m.group('key') == 'collapsible':
+            collapsible = (m.group('quoted') or m.group('bare')) == 'true'
+    atype = TYPE_MAP.get((atype or 'note').lower(), 'note')
+    return atype, title or atype.capitalize(), collapsible
+
+
+def _unique_id(title: str, used: dict[str, int]) -> str:
+    slug = re.sub(r'[^a-z0-9_-]', '', title.lower().replace(' ', '-')) or 'admonition'
+    n = used.get(slug, 0)
+    used[slug] = n + 1
+    return f'admonition-{slug}' + (f'-{n}' if n else '')
+
+
+def _render_block(aid: str, atype: str, title: str, collapsible: bool,
+                  body: list[str]) -> list[str]:
+    outer, head = ('details', 'summary') if collapsible else ('div', 'div')
+    lines = [
+        f'<{outer} id="{aid}" class="admonition admonish-{atype}" role="note" aria-labelledby="{aid}-title">',
+        f'<{head} class="admonition-title">',
+        f'<div id="{aid}-title">',
+        f'<p>{html.escape(title)}</p>',
+        '</div>',
+    ]
+    if not collapsible:
+        lines.append(f'<a class="admonition-anchor-link" href="#{aid}"></a>')
+    return lines + [f'</{head}>', '<div>', '', *body, '', '</div>', f'</{outer}>']
+
+
+def _render(lines: list[str], used: dict[str, int]) -> list[str]:
+    out: list[str] = []
+    i, n = 0, len(lines)
+    while i < n:
+        line = lines[i]
+        m_adm = ADMONISH_RE.match(line)
+        fm = m_adm or FENCE_RE.match(line)
+        if not fm:
+            out.append(line)
+            i += 1
+            continue
+        ticks = len(fm.group('ticks'))
+        j = i + 1
+        while j < n:
+            close = FENCE_RE.match(lines[j])
+            if close and len(close.group('ticks')) >= ticks and not close.group('rest').strip():
+                break
+            j += 1
+        if not m_adm:  # ordinary code block: pass through untouched
+            out.extend(lines[i:j + 1])
+            i = j + 1
+            continue
+        indent = m_adm.group('indent')
+        body = [ln[len(indent):] if ln.startswith(indent) else ln.lstrip(' ')
+                for ln in lines[i + 1:j]]
+        atype, title, collapsible = _parse_attrs(m_adm.group('attrs'))
+        aid = _unique_id(title, used)  # before the body: ids follow document order
+        block = _render_block(aid, atype, title, collapsible, _render(body, used))
+        out.extend(indent + ln if ln else '' for ln in block)
+        i = j + 1
+    return out
+
+
+def render_markdown(text: str) -> str:
+    """Both passes on one chapter's Markdown; ids are unique per call."""
+    return '\n'.join(_render(_process(text.split('\n')), {}))
+
+
 # ── mdBook preprocessor plumbing ───────────────────────────────────────────
 
 def process_chapter(chapter: dict) -> None:
-    if 'content' in chapter:
-        chapter['content'] = convert_markdown(chapter['content'])
+    if chapter.get('content'):
+        chapter['content'] = render_markdown(chapter['content'])
     for sub in chapter.get('sub_items', []):
         if isinstance(sub, dict) and 'Chapter' in sub:
             process_chapter(sub['Chapter'])
@@ -172,9 +258,9 @@ def main() -> None:
     data = json.load(sys.stdin)
     _ctx, book = data[0], data[1]
 
-    for section in book.get('sections', []):
-        if isinstance(section, dict) and 'Chapter' in section:
-            process_chapter(section['Chapter'])
+    for item in book['items']:
+        if isinstance(item, dict) and 'Chapter' in item:
+            process_chapter(item['Chapter'])
 
     print(json.dumps(book))
 
