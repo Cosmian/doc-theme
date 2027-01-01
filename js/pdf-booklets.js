@@ -19,15 +19,12 @@
             if (b.section !== section) {
                 section = b.section;
                 var header = document.createElement('li');
-                header.setAttribute('role', 'presentation');
                 header.className = 'pdf-booklets-section';
                 header.textContent = section;
                 menu.appendChild(header);
             }
             var li = document.createElement('li');
-            li.setAttribute('role', 'none');
             var a = document.createElement('a');
-            a.setAttribute('role', 'menuitem');
             a.href = path_to_root + b.file;
             a.setAttribute('download', '');
             var title = document.createElement(b.chapters.indexOf(page) !== -1 ? 'strong' : 'span');

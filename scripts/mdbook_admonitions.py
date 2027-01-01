@@ -191,8 +191,9 @@ def _unique_id(title: str, used: dict[str, int]) -> str:
 def _render_block(aid: str, atype: str, title: str, collapsible: bool,
                   body: list[str]) -> list[str]:
     outer, head = ('details', 'summary') if collapsible else ('div', 'div')
+    role = '' if collapsible else ' role="note"'  # <details> allows no role override (axe aria-allowed-role)
     lines = [
-        f'<{outer} id="{aid}" class="admonition admonish-{atype}" role="note" aria-labelledby="{aid}-title">',
+        f'<{outer} id="{aid}" class="admonition admonish-{atype}"{role} aria-labelledby="{aid}-title">',
         f'<{head} class="admonition-title">',
         f'<div id="{aid}-title">',
         f'<p>{html.escape(title)}</p>',

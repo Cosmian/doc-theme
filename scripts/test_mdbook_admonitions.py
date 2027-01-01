@@ -34,6 +34,7 @@ class RenderTests(unittest.TestCase):
         self.assertIn('<details', out)
         summary = re.search(r'<summary\b.*?</summary>', out, re.S).group(0)
         self.assertNotIn('<a', summary)
+        self.assertNotIn('role=', re.search(r'<details[^>]*>', out).group(0))
 
     def test_nested_admonitions(self):
         out = render('````admonish note title="Outer"\n```admonish danger title="Inner"\ny\n```\n````')

@@ -396,7 +396,7 @@ smart-punctuation = false
 sidebar-header-nav = false
 hash-files = false
 additional-css = ["theme/css/eviden-tokens.css", "theme/css/eviden-typography.css", "theme/css/eviden.css", "theme/css/mdbook-admonish.css", "theme/css/tabs.css"]
-additional-js = ["theme/mermaid.min.js", "theme/js/mermaid-init.js", "theme/js/tabs.js", "theme/js/theme-invert.js", "theme/js/version-switcher.js"]
+additional-js = ["theme/mermaid.min.js", "theme/js/mermaid-init.js", "theme/js/tabs.js", "theme/js/theme-invert.js", "theme/js/old-versions-link.js", "theme/js/sidebar-expand.js", "theme/js/search-modal.js", "theme/js/pdf-booklets.js"]
 
 [output.html.search]
 enable = true

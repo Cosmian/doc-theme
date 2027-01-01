@@ -203,7 +203,7 @@
                         </a>
                         {{/if}}
                         {{#unless is_print}}
-                        <button id="pdf-booklets-toggle" class="icon-button" type="button" title="Download PDF" aria-label="Download PDF" aria-haspopup="menu" aria-expanded="false" aria-controls="pdf-booklets-menu" hidden>{{fa "solid" "file-pdf"}}</button><ul id="pdf-booklets-menu" role="menu" hidden></ul>
+                        <button id="pdf-booklets-toggle" class="icon-button" type="button" title="Download PDF" aria-label="Download PDF" aria-expanded="false" aria-controls="pdf-booklets-menu" hidden>{{fa "solid" "file-pdf"}}</button><ul id="pdf-booklets-menu" hidden></ul>
                         {{/unless}}
                         {{#if git_repository_url}}
                         <a href="{{git_repository_url}}" title="Git repository" aria-label="Git repository">
