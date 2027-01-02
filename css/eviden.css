@@ -89,7 +89,7 @@ html:is(.coal, .navy, .ayu) .content img[src*="logos/"] {
 .cards > a.card { display: block; padding: 14px 16px; border: 1px solid var(--table-border-color); border-top: 4px solid var(--eviden-accent); border-radius: 6px; color: var(--fg); text-decoration: none; background: var(--bg); }
 .cards > a.card:hover { border-color: var(--eviden-accent); background: var(--eviden-orange-light); }
 .cards > a.card strong { display: block; margin-bottom: 4px; font-size: 1.05em; }
-.cards > a.card span { display: block; color: var(--icons); font-size: .9em; line-height: 1.4; }
+.cards > a.card span { display: block; color: var(--ev-muted); font-size: .9em; line-height: 1.4; }
 @media print { .cards { display: block; } .cards > a.card { break-inside: avoid; margin-bottom: 8px; } }
 
 /* ── Sidebar navigation UX improvements ──────────────────────────────── */
@@ -1135,7 +1135,10 @@ html.rust .ev-anim {
 
 /* ── Product landing pages (Eviden product-page layout) ─────────────────── */
 #mdbook-content:has(.ev-hero) .kms-demo-banner { display: none; }
-.ev-hero { background: #002D3C; color: #fff; padding: 48px 40px; border-radius: 8px; margin: 0 0 2em; }
+.ev-hero {
+    position: relative; overflow: hidden; isolation: isolate;
+    background: var(--ev-hero-bg); color: #fff; padding: 48px 40px; border-radius: 8px; margin: 0 0 2em;
+}
 .content .ev-hero h1 { font-family: "Montserrat", sans-serif; font-weight: 600; font-size: 4.8rem; color: #fff; margin: .2em 0; }
 .content .ev-hero h1 a.header { color: #fff; }
 .ev-hero .ev-lead { font-size: 2rem; line-height: 1.4; max-width: 60ch; }
@@ -1183,7 +1186,8 @@ ul.ev-check li::before { content: "✓"; position: absolute; left: 0; color: var
     font: 500 2rem "Montserrat", sans-serif; padding: 20px 0;
 }
 .ev-faq summary::-webkit-details-marker { display: none; }
-.ev-faq__n { font: 700 3.6rem "Montserrat", sans-serif; color: transparent; -webkit-text-stroke: 1px var(--icons); min-width: 64px; }
+.ev-faq__n, .ev-story__n { font: 700 3.6rem "Montserrat", sans-serif; color: transparent; -webkit-text-stroke: 1px var(--icons); }
+.ev-faq__n { min-width: 64px; }
 .ev-faq summary::after { content: "+"; margin-left: auto; color: var(--eviden-accent); font-size: 3rem; line-height: 1; }
 .ev-faq details[open] summary::after { content: "−"; }
 .ev-faq__a { padding: 0 0 20px 88px; }
@@ -1195,4 +1199,288 @@ ul.ev-check li::before { content: "✓"; position: absolute; left: 0; color: var
     .ev-anim__steps::before { content: attr(data-title); font-weight: 600; display: block; margin-left: -24px; }
     .ev-anim--player, .ev-hero { -webkit-print-color-adjust: exact; print-color-adjust: exact; break-inside: avoid; }
     .ev-faq summary::after { display: none; }
+    .ev-stats, .ev-footer-cols { break-inside: avoid; }
+}
+
+/* ── Motion: reading pages ──────────────────────────────────────────────────
+   Calm layer on every page. Anything that starts hidden or offset sits under
+   screen + no-preference, so print, PDF booklets and reduced motion stay static. */
+
+/* Sidebar active marker (grows in on each page). */
+.chapter li.chapter-item a.active:not(.chapter-fold-toggle) { position: relative; }
+.chapter li.chapter-item a.active:not(.chapter-fold-toggle)::before {
+    content: ""; position: absolute; left: -10px; top: 20%; bottom: 20%; width: 3px;
+    border-radius: 2px; background: var(--eviden-accent);
+}
+
+.page-toc__nav a {
+    transition: color var(--ev-dur-fast), border-color var(--ev-dur-fast), padding-inline-start var(--ev-dur) var(--ev-ease-out);
+}
+.page-toc__nav a[aria-current="location"] { padding-inline-start: 1.2rem; }
+.page-toc__nav a.page-toc__sub[aria-current="location"] { padding-inline-start: 2.2rem; }
+
+/* :where() keeps this at (0,1,1) so component transitions (tiles, orbit nodes) still win. */
+.content main :where(a) {
+    text-decoration-thickness: 1px; text-underline-offset: .15em;
+    transition: text-decoration-thickness var(--ev-dur-fast), text-underline-offset var(--ev-dur-fast);
+}
+.content main :where(a):hover { text-decoration-thickness: 2px; text-underline-offset: .25em; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    /* Cross-page View Transitions: menu bar and sidebar hold still, the page body fades up. */
+    @view-transition { navigation: auto; }
+    #mdbook-menu-bar { view-transition-name: ev-menubar; }
+    #mdbook-sidebar { view-transition-name: ev-sidebar; }
+    #mdbook-content main { view-transition-name: ev-main; }
+    ::view-transition-group(ev-menubar), ::view-transition-group(ev-sidebar), ::view-transition-group(ev-main) { animation: none; }
+    ::view-transition-old(ev-main) { animation: ev-vt-out var(--ev-dur-fast) var(--ev-ease-in-out) both; }
+    ::view-transition-new(ev-main) { animation: ev-vt-in var(--ev-dur) var(--ev-ease-out) both; }
+    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--ev-dur-fast); }
+    @keyframes ev-vt-out { to { opacity: 0; } }
+    @keyframes ev-vt-in { from { opacity: 0; transform: translateY(8px); } }
+
+    .chapter li.chapter-item a.active:not(.chapter-fold-toggle)::before { animation: ev-grow-y var(--ev-dur) var(--ev-ease-out) both; }
+    @keyframes ev-grow-y { from { transform: scaleY(0); } }
+
+    .content :is(h1, h2, h3, h4):target { animation: ev-target 1.6s var(--ev-ease-out); }
+    @keyframes ev-target { from { background: var(--eviden-orange-mid); } to { background: transparent; } }
+
+    /* Search popup entrance (mdBook toggles display:none through .hidden). */
+    #mdbook-search-wrapper, #mdbook-search-wrapper .search-popup {
+        transition: opacity var(--ev-dur) var(--ev-ease-out), transform var(--ev-dur) var(--ev-ease-out);
+    }
+    @starting-style {
+        #mdbook-search-wrapper { opacity: 0; }
+        #mdbook-search-wrapper .search-popup { opacity: 0; transform: translateY(-12px) scale(.98); }
+    }
+}
+
+/* Reading progress: document scroll drives a 3px bar at the top. */
+@supports (animation-timeline: scroll()) {
+    @media screen and (prefers-reduced-motion: no-preference) {
+        body::before {
+            content: ""; position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 200;
+            background: linear-gradient(90deg, var(--eviden-accent), var(--eviden-teal));
+            transform-origin: 0 50%; transform: scaleX(0); pointer-events: none;
+            animation: ev-progress linear both; animation-timeline: scroll(root block);
+        }
+        @keyframes ev-progress { to { transform: scaleX(1); } }
+    }
+}
+
+/* Smooth <details> (admonitions, FAQ). Screen only: print keeps admonish's display: contents. */
+@supports selector(::details-content) {
+    @media screen and (prefers-reduced-motion: no-preference) {
+        :root { interpolate-size: allow-keywords; }
+        .content details::details-content {
+            block-size: 0; overflow: clip;
+            transition: block-size var(--ev-dur) var(--ev-ease-out), content-visibility var(--ev-dur) allow-discrete;
+        }
+        .content details[open]::details-content { block-size: auto; }
+    }
+}
+
+/* ── Motion: landing pages ──────────────────────────────────────────────────
+   Expressive layer on the existing landing markup (.ev-hero, .ev-features, …). */
+
+/* Hero: static aurora + dot lattice (kept in print), aurora drifts on screen. */
+.ev-hero::before, .ev-hero::after { content: ""; position: absolute; z-index: -1; pointer-events: none; }
+/* The orange ring drops below 3:1 over the aurora's orange glow. */
+.ev-hero :focus-visible { outline-color: #fff; }
+.ev-hero::before {
+    inset: -40%; filter: blur(40px);
+    background:
+        radial-gradient(40% 50% at 20% 30%, rgba(241, 70, 17, .35), transparent 70%),
+        radial-gradient(35% 45% at 80% 70%, rgba(130, 192, 199, .30), transparent 70%);
+}
+.ev-hero::after {
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, .14) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(ellipse at 70% 40%, #000 0%, transparent 70%);
+}
+
+/* Hover lift + cursor spotlight (--ev-mx/--ev-my set by eviden-anim.js).
+   Lift uses `translate`: the scroll reveal holds `transform`, which would block its transition. */
+.cards > a.card, .ev-feature, .ev-benefit, .ev-why > div, .ev-try > a {
+    transition: translate var(--ev-dur) var(--ev-ease-out), box-shadow var(--ev-dur), border-color var(--ev-dur);
+}
+:is(.cards > a.card, .ev-feature, .ev-benefit, .ev-why > div, .ev-try > a):hover {
+    translate: 0 -3px; box-shadow: var(--ev-shadow-lift); border-color: var(--eviden-accent);
+    background-image: radial-gradient(240px circle at var(--ev-mx, 50%) var(--ev-my, -100%), var(--eviden-orange-light), transparent 60%);
+}
+.ev-feature .ev-icon svg { transition: transform var(--ev-dur) var(--ev-ease-out); }
+.ev-feature:hover .ev-icon svg { transform: rotate(-6deg) scale(1.08); }
+
+/* Stats band. The animated number is aria-hidden; a .visually-hidden twin holds the value. */
+.ev-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 24px; margin: 2em 0; }
+.ev-stat { border-top: 2px solid var(--eviden-accent); padding-top: 12px; }
+.ev-stat strong { display: block; font: 700 3.6rem/1.1 "Montserrat", sans-serif; font-variant-numeric: tabular-nums; }
+.ev-stat > span { display: block; color: var(--ev-muted); margin-top: 6px; }
+
+.ev-footer-cols {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px;
+    border-top: 1px solid var(--table-border-color); margin: 2.5em 0 1.5em; padding-top: 1em;
+}
+.content .ev-footer-cols h3 { font: 600 1.8rem "Montserrat", sans-serif; margin: .4em 0; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    .ev-hero::before { animation: ev-aurora 24s var(--ev-ease-in-out) infinite alternate; }
+    @keyframes ev-aurora {
+        from { transform: translate(-6%, -3%) rotate(0deg); }
+        to { transform: translate(6%, 3%) rotate(12deg); }
+    }
+
+    .ev-hero > * { animation: ev-rise var(--ev-dur-slow) var(--ev-ease-out) both; }
+    .ev-hero > :nth-child(2) { animation-delay: 80ms; }
+    .ev-hero > :nth-child(3) { animation-delay: 160ms; }
+    .ev-hero > :nth-child(n+4) { animation-delay: 240ms; }
+    @keyframes ev-rise { from { opacity: 0; transform: translateY(16px); } }
+}
+
+@supports (animation-timeline: view()) {
+    @media screen and (prefers-reduced-motion: no-preference) {
+        :is(.ev-features > .ev-feature, .ev-benefits > .ev-benefit, .ev-why > div, .cards > a.card,
+            .ev-faq details, .ev-anim--player, .ev-factsheet, .ev-stat) {
+            animation: ev-reveal linear both;
+            animation-timeline: view();
+            animation-range: entry calc(var(--i, 0) * 4%) cover 22%;
+        }
+        :is(.ev-features, .ev-benefits, .ev-why, .cards, .ev-stats) > :nth-child(3n+2) { --i: 1; }
+        :is(.ev-features, .ev-benefits, .ev-why, .cards, .ev-stats) > :nth-child(3n) { --i: 2; }
+        @keyframes ev-reveal { from { opacity: 0; transform: translateY(24px) scale(.98); } }
+
+        /* Icon draw-on: JS sets pathLength="100" on every shape. */
+        .ev-icon svg :is(path, circle, rect, line, polyline, ellipse) {
+            stroke-dasharray: 100;
+            animation: ev-draw linear both;
+            animation-timeline: view();
+            animation-range: entry 10% cover 30%;
+        }
+        @keyframes ev-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+    }
+}
+
+/* ── Home page ──────────────────────────────────────────────────────────────
+   docs/index.md wraps everything in .ev-home: dark hero with the orbit map,
+   bento grid of products, sticky product tour, Try it tiles. */
+.ev-home { container: ev-home / inline-size; }
+
+/* Hero: text | orbit. The H1 gradient stays white/teal: orange text would sit on the aurora's orange glow. */
+.ev-home .ev-hero--home { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: center; }
+.content .ev-home .ev-hero h1 {
+    font-size: clamp(3.2rem, 5cqi, 4.6rem); line-height: 1.15;
+    background: linear-gradient(90deg, #fff, var(--eviden-teal), #fff) 0 0 / 200% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.content .ev-home .ev-hero h1 a.header:is(:link, :visited) { color: inherit; }
+/* background-clip: text paints every glyph, so the hidden ¶ would show through. */
+.content .ev-home .ev-hero h1 a.header::after { content: none; }
+@supports not ((background-clip: text) or (-webkit-background-clip: text)) {
+    .content .ev-home .ev-hero h1 { background: none; color: #fff; }
+}
+.ev-home .ev-hero--home .ev-lead { font-size: 1.9rem; }
+.ev-orbit { width: 100%; max-width: 440px; margin: 0 auto; }
+.ev-orbit svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ev-orbit__ring { fill: none; stroke: var(--eviden-teal); stroke-opacity: .35; stroke-dasharray: 2 6; }
+.ev-orbit__flow line { stroke: var(--eviden-teal); stroke-opacity: .7; stroke-width: 1.5; stroke-dasharray: 4 8; stroke-linecap: round; }
+.ev-orbit__halo { fill: var(--eviden-accent); opacity: 0; transform-box: fill-box; transform-origin: center; }
+.ev-orbit__core { fill: var(--eviden-accent-dark); stroke: var(--eviden-accent); stroke-width: 2; }
+.ev-orbit__lock { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ev-orbit text { fill: #fff; font: 600 18px "Inter", sans-serif; text-anchor: middle; dominant-baseline: central; }
+.ev-orbit text.ev-orbit__core-label { font: 700 16px "Montserrat", sans-serif; }
+a.ev-orbit__node { transform-box: fill-box; transform-origin: center; outline: none; }
+a.ev-orbit__node rect { fill: var(--ev-hero-bg); stroke: var(--eviden-teal); stroke-width: 1.5; }
+a.ev-orbit__node:is(:hover, :focus-visible) { transform: scale(1.08); }
+a.ev-orbit__node:is(:hover, :focus-visible) rect { fill: var(--eviden-accent-dark); stroke: var(--eviden-accent); }
+a.ev-orbit__node:focus-visible rect { stroke: #fff; stroke-width: 3; }
+@container ev-home (min-width: 640px) {
+    .ev-home .ev-hero--home { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+}
+@container ev-home (max-width: 479px) {
+    .ev-home .ev-hero--home { padding: 32px 20px; }
+    .ev-orbit { display: none; }
+}
+
+/* Bento: .cards with a 2×2 KMS tile. */
+.cards.ev-bento { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.ev-bento > a.card { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; }
+.content .ev-bento > a.card:is(:link, :visited) { color: var(--fg); }
+.ev-bento > a.card strong { font: 600 1.8rem/1.25 "Montserrat", sans-serif; margin: 6px 0 0; }
+.ev-bento .ev-icon svg { width: 32px; height: 32px; }
+.ev-bento > a.ev-bento__hero { background: linear-gradient(160deg, var(--eviden-orange-mid), var(--eviden-orange-light) 60%, var(--bg)); padding: 28px; }
+.ev-bento > a.ev-bento__hero strong { font-size: 2.8rem; }
+.ev-bento > a.ev-bento__hero > span { font-size: 1.7rem; color: var(--fg); }
+.ev-bento__hero .ev-icon svg { width: 56px; height: 56px; }
+.ev-bento__hero ul.ev-check { margin: 8px 0 0; font-weight: 600; }
+.ev-bento__hero ul.ev-check li { margin: 4px 0; }
+.ev-bento > a.ev-bento__hero > .ev-bento__more { margin-top: auto; padding-top: 12px; font-weight: 600; font-size: 1.5rem; }
+@container ev-home (min-width: 460px) {
+    .cards.ev-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ev-bento__hero { grid-column: span 2; }
+}
+@container ev-home (min-width: 700px) {
+    .cards.ev-bento { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .ev-bento__hero { grid-row: span 2; }
+}
+
+/* Product tour: the map stays pinned while the five steps scroll past. */
+.ev-story { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 48px; align-items: start; margin: 1em 0 3em; }
+.ev-story__visual { position: sticky; top: calc(var(--menu-bar-height) + 24px); margin: 0; }
+.ev-story__visual img { display: block; box-sizing: border-box; width: 100%; max-height: calc(100vh - var(--menu-bar-height) - 48px); object-fit: contain; }
+.ev-story__steps { list-style: none; margin: 0; padding: 0; }
+.ev-story__step {
+    min-height: 70vh; display: flex; flex-direction: column; justify-content: center;
+    border-left: 2px solid var(--table-border-color); padding: 0 0 0 32px; margin: 0;
+}
+.ev-story__n { line-height: 1; }
+.content .ev-story__step h3 { font: 600 2.8rem "Montserrat", sans-serif; margin: .3em 0 .4em; }
+.ev-story__step p { font-size: 1.8rem; line-height: 1.55; margin: 0 0 1em; }
+.ev-story__links { display: flex; flex-wrap: wrap; gap: 8px 20px; list-style: none; margin: 0; padding: 0; }
+.content .ev-story__links a { font-weight: 600; text-decoration: none; }
+.content .ev-story__links a:is(:hover, :focus-visible) { text-decoration: underline; }
+.ev-story__links a::after { content: " →"; display: inline-block; margin-left: 4px; transition: transform var(--ev-dur-fast) var(--ev-ease-out); }
+.ev-story__links a:hover::after { transform: translateX(4px); }
+@container ev-home (max-width: 700px) {
+    .ev-story { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+    .ev-story__visual { position: static; }
+    .ev-story__step { min-height: 0; padding: 16px 0 16px 20px; margin-bottom: 16px; }
+}
+
+/* Try it tiles (lift and spotlight come from the landing layer). */
+.ev-try { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 1.5em 0; }
+.ev-try > a { display: flex; flex-direction: column; gap: 8px; padding: 24px; border: 1px solid var(--table-border-color); border-left: 4px solid var(--eviden-teal); background: var(--bg); }
+.content .ev-try > a[href]:is(:link, :visited) { color: var(--fg); text-decoration: none; }
+.content .ev-try > a[href]:is(:link, :visited)::after { content: none; }
+.ev-try strong { font: 600 2.2rem/1.2 "Montserrat", sans-serif; display: flex; justify-content: space-between; gap: 12px; }
+.ev-try strong::after { content: "→"; color: var(--eviden-accent); }
+.ev-try > a[href^="http"] strong::after { content: "↗"; }
+.ev-try span { color: var(--ev-muted); line-height: 1.45; }
+.ev-try em { font-style: normal; font-size: .9em; border-top: 1px solid var(--table-border-color); padding-top: 8px; margin-top: auto; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    .content .ev-home .ev-hero h1 { animation: ev-shine 8s linear infinite; }
+    @keyframes ev-shine { to { background-position: -200% 0; } }
+    a.ev-orbit__node, a.ev-orbit__node rect { transition: transform var(--ev-dur) var(--ev-ease-out), fill var(--ev-dur-fast), stroke var(--ev-dur-fast); }
+    .ev-orbit__flow line { animation: ev-flow 2s linear infinite; }
+    .ev-orbit__ring { animation: ev-flow 6s linear infinite; }
+    .ev-orbit__halo { animation: ev-halo 3s var(--ev-ease-out) infinite; }
+    .ev-orbit__halo + .ev-orbit__halo { animation-delay: 1.5s; }
+    .ev-orbit__pop {
+        transform-box: fill-box; transform-origin: center;
+        animation: ev-pop var(--ev-dur-slow) var(--ev-ease-out) backwards; animation-delay: calc(300ms + var(--k) * 70ms);
+    }
+    @keyframes ev-flow { to { stroke-dashoffset: -24; } }
+    @keyframes ev-halo { from { transform: scale(1); opacity: .5; } to { transform: scale(1.25); opacity: 0; } }
+    @keyframes ev-pop { from { opacity: 0; transform: scale(.4); } }
+}
+@supports (animation-timeline: view()) {
+    @media screen and (prefers-reduced-motion: no-preference) {
+        .ev-story__step { animation: ev-focus linear both; animation-timeline: view(); animation-range: cover 20% cover 80%; }
+        @keyframes ev-focus { 0%, 100% { opacity: .3; } 30%, 70% { opacity: 1; border-left-color: var(--eviden-accent); } }
+    }
+}
+@media print {
+    .ev-story__visual { position: static; }
+    .ev-story__step { min-height: 0; break-inside: avoid; }
 }

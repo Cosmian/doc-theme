@@ -31,4 +31,25 @@
     /* Page table of contents */
     --page-toc-width: 220px;
     --page-toc-gap: 32px;
+
+    /* Motion */
+    --ev-ease-out: cubic-bezier(.2, .8, .2, 1);
+    --ev-ease-in-out: cubic-bezier(.65, 0, .35, 1);
+    --ev-dur-fast: .15s;
+    --ev-dur: .3s;
+    --ev-dur-slow: .6s;
+    --ev-hero-bg: #002D3C;
+    --ev-shadow-lift: 0 12px 32px -12px rgba(0, 45, 60, .35);
+    /* Secondary text: --icons is ~3.8:1 on navy, this mix keeps ≥ 4.5:1 in every theme. */
+    --ev-muted: color-mix(in srgb, var(--fg) 78%, var(--bg));
+}
+
+/* Reduced motion: every animation and transition ends on its first frame. */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
 }
