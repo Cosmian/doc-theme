@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<!-- Dev-only page driven by scripts/render-animations.mjs: ?product=kms&scenario=hyok -->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Eviden animation renderer</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../fonts/fonts.css">
+    <link rel="stylesheet" href="../css/eviden-tokens.css">
+    <link rel="stylesheet" href="../css/eviden.css">
+    <style>html, body { margin: 0; background: #002D3C; overflow: hidden; }</style>
+</head>
+<body>
+    <div class="ev-anim" data-mode="video" style="width:1280px;height:720px"></div>
+    <script>
+        (function () {
+            var q = new URLSearchParams(location.search), d = document.querySelector('.ev-anim');
+            d.setAttribute('data-product', q.get('product') || '');
+            if (q.get('scenario')) d.setAttribute('data-scenario', q.get('scenario'));
+        })();
+    </script>
+    <script src="../js/eviden-anim-scenarios.js"></script>
+    <script src="../js/eviden-anim.js"></script>
+</body>
+</html>
