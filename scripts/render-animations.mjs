@@ -89,3 +89,5 @@ try {
     await browser.close();
     server.stop(true);
 }
+// Bun can keep the process alive after browser.close() when several renderers run in parallel.
+process.exit(process.exitCode ?? 0);
