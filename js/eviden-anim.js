@@ -210,7 +210,7 @@
             var inner = zones.some(function (o) {
                 return o !== Z && o.c1 <= Z.c1 && o.c2 >= Z.c2 && o.r1 <= Z.r1 && o.r2 >= Z.r2;
             });
-            var side = inner ? 14 : 28, top = inner ? 24 : 40, bottom = inner ? 50 : 64;
+            var side = inner ? 14 : 28, top = inner ? 32 : 40, bottom = inner ? 50 : 64;
             var x1 = COLS[Z.c1 - 1] - BW / 2 - side, x2 = COLS[Z.c2 - 1] + BW / 2 + side;
             var y1 = ROWS[Z.r1 - 1] - BH / 2 - top, y2 = ROWS[Z.r2 - 1] + BH / 2 + bottom;
             var tone = Z.z.tone, g = el('g', null, L.zones);
@@ -220,7 +220,7 @@
                 x: x1, y: y1, width: x2 - x1, height: y2 - y1, rx: 14, 'stroke-width': tone === 'tee' ? 2 : 1.5,
                 'stroke-dasharray': tone === 'tee' ? null : '7 6', style: st
             }, g);
-            txt(g, x1 + 14, y1 + 20, Z.z.label.toUpperCase(), {
+            txt(g, x1 + 14, y1 + 19, Z.z.label.toUpperCase(), {
                 'font-family': FONT_BODY, 'font-weight': 600, 'font-size': 13, 'letter-spacing': '0.12em',
                 style: 'fill:var(--ev-' + (tone === 'tee' ? 'accent' : tone === 'trusted' ? 'teal' : 'muted') + ')'
             });
