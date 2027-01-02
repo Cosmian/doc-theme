@@ -675,7 +675,54 @@
         document.querySelectorAll('span.ev-icon[data-icon]').forEach(function (s) {
             s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[s.getAttribute('data-icon')] || '') + '</svg>';
         });
+        document.querySelectorAll('.ev-icon svg :is(path, circle, rect, line, polyline, ellipse)').forEach(function (el) {
+            el.setAttribute('pathLength', '100');
+        });
         document.querySelectorAll('.ev-anim').forEach(mount);
+        landingEffects();
+    }
+
+    // Landing-page motion. Server-rendered text is the final state (print, no-JS, reduced motion).
+    function landingEffects() {
+        if (!window.matchMedia || reduceMotion || isPrint || matchMedia('print').matches ||
+            document.querySelector('.ev-anim[data-mode="video"]')) return;
+
+        if (matchMedia('(pointer: fine)').matches) {
+            var pending = null;
+            document.addEventListener('pointermove', function (e) {
+                if (!pending) requestAnimationFrame(function () {
+                    var c = pending.target.closest && pending.target.closest('.cards > a.card, .ev-feature, .ev-benefit, .ev-why > div, .ev-try > a');
+                    if (c) {
+                        var r = c.getBoundingClientRect();
+                        c.style.setProperty('--ev-mx', (pending.clientX - r.left) + 'px');
+                        c.style.setProperty('--ev-my', (pending.clientY - r.top) + 'px');
+                    }
+                    pending = null;
+                });
+                pending = e;
+            }, { passive: true });
+        }
+
+        var counters = document.querySelectorAll('[data-ev-count]');
+        function fmtCount(v) { return Math.round(v).toLocaleString('en-US'); }
+        if (counters.length && 'IntersectionObserver' in window) {
+            var io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (en) {
+                    if (!en.isIntersecting) return;
+                    io.unobserve(en.target);
+                    var el = en.target, end = +el.dataset.evCount, t0 = performance.now();
+                    (function step(now) {
+                        var p = Math.min((now - t0) / 1400, 1);
+                        el.textContent = fmtCount(end * (1 - Math.pow(1 - p, 3)));
+                        if (p < 1) requestAnimationFrame(step);
+                    })(t0);
+                });
+            }, { threshold: 0.5 });
+            counters.forEach(function (el) { io.observe(el); });
+            window.addEventListener('beforeprint', function () {
+                counters.forEach(function (el) { el.textContent = fmtCount(+el.dataset.evCount); });
+            });
+        }
     }
 
     window.EvidenAnim = {
