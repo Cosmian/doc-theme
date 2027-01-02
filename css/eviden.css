@@ -1136,7 +1136,8 @@ html.rust .ev-anim {
 /* ── Product landing pages (Eviden product-page layout) ─────────────────── */
 #mdbook-content:has(.ev-hero) .kms-demo-banner { display: none; }
 .ev-hero {
-    position: relative; overflow: hidden; isolation: isolate;
+    /* clip, not hidden: a hidden box can still be scrolled by focus, and the aurora gives it room to. */
+    position: relative; overflow: hidden; overflow: clip; isolation: isolate;
     background: var(--ev-hero-bg); color: #fff; padding: 48px 40px; border-radius: 8px; margin: 0 0 2em;
 }
 .content .ev-hero h1 { font-family: "Montserrat", sans-serif; font-weight: 600; font-size: 4.8rem; color: #fff; margin: .2em 0; }
