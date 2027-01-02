@@ -1138,14 +1138,22 @@ html.rust .ev-anim {
 .ev-eyebrow + h2 { margin-top: .2em; }
 .ev-hero .ev-eyebrow { color: #fff; opacity: .7; }
 .ev-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 1.5em; }
+/* Dark orange fill: white text reaches 4.5:1 (WCAG AA); #f14611 only gives 3.5:1.
+   `.ev-cta` + :link/:visited/:hover/:focus give (0,4,1), above `html.navy .content a:link`
+   (0,3,2), which would otherwise paint the label orange on orange. */
 .content a.ev-btn {
-    background: var(--eviden-accent); color: #fff; padding: 12px 24px; border-radius: 0;
-    font-weight: 600; text-decoration: none; border: 1px solid var(--eviden-accent);
+    background: var(--eviden-accent-dark); padding: 12px 24px; border-radius: 0;
+    font-weight: 600; text-decoration: none; border: 1px solid var(--eviden-accent-dark);
 }
-.content a.ev-btn:hover { background: var(--eviden-accent-dark); border-color: var(--eviden-accent-dark); text-decoration: none; }
-.content a.ev-btn--ghost { background: transparent; border: 1px solid currentColor; color: var(--fg); }
-.content .ev-hero a.ev-btn--ghost { color: inherit; }
-.content a.ev-btn--ghost:hover { background: rgba(255, 255, 255, .08); border-color: currentColor; }
+.content .ev-cta a.ev-btn:link, .content .ev-cta a.ev-btn:visited,
+.content .ev-cta a.ev-btn:hover, .content .ev-cta a.ev-btn:focus { color: #fff; text-decoration: none; }
+.content .ev-cta a.ev-btn:hover { background: #a8321a; border-color: #a8321a; }
+.content a.ev-btn--ghost { background: transparent; border-color: currentColor; }
+.content .ev-cta a.ev-btn--ghost:link, .content .ev-cta a.ev-btn--ghost:visited,
+.content .ev-cta a.ev-btn--ghost:hover, .content .ev-cta a.ev-btn--ghost:focus { color: var(--fg); }
+.content .ev-hero .ev-cta a.ev-btn--ghost:link, .content .ev-hero .ev-cta a.ev-btn--ghost:visited,
+.content .ev-hero .ev-cta a.ev-btn--ghost:hover, .content .ev-hero .ev-cta a.ev-btn--ghost:focus { color: #fff; }
+.content .ev-cta a.ev-btn--ghost:hover { background: rgba(255, 255, 255, .12); border-color: currentColor; }
 .ev-features, .ev-benefits, .ev-why { display: grid; gap: 16px; margin: 1.5em 0; }
 .ev-features, .ev-benefits { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 .ev-why { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
