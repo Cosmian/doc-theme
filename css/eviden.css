@@ -75,6 +75,14 @@ html.navy .content img {
     border-radius: 4px;
     padding: 6px;
 }
+/* Inline 16 px logos (KMS integrations table) are coloured or grey marks drawn
+   for a white page: give them a tight white chip in every dark theme. */
+html:is(.coal, .navy, .ayu) .content img[src*="logos/"] {
+    background-color: #fff;
+    border-radius: 3px;
+    padding: 2px;
+    box-sizing: content-box;
+}
 
 /* ---- Card grid (landing pages): <div class="cards"><a class="card" href="…"><strong>Title</strong><span>One line</span></a>…</div> */
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin: 1.5em 0; }
